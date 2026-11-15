@@ -110,7 +110,7 @@ def test_permite_modificar_fecha_de_movimiento_con_cuenta_acumulativa(
     assert entrada.fecha == fecha_posterior
 
 
-def test_si_se_selecciona_esgratis_en_movimiento_entre_titulares_desaparece_contramovimiento(
+def test_si_se_deselecciona_genera_deuda_en_movimiento_entre_titulares_desaparece_contramovimiento(
         client, credito):
     id_contramov = credito.id_contramov
 
@@ -123,7 +123,7 @@ def test_si_se_selecciona_esgratis_en_movimiento_entre_titulares_desaparece_cont
             'cta_entrada': credito.cta_entrada.pk,
             'cta_salida': credito.cta_salida.pk,
             'moneda': credito.cta_entrada.moneda.pk,
-            'esgratis': True,
+            'genera_deuda': False,
         }
     )
     assert Movimiento.filtro(id=id_contramov).count() == 0

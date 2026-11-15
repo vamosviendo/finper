@@ -357,7 +357,7 @@ class Movimiento(MiModel):
               importe: float | int | str,
               cta_entrada: CuentaInteractiva = None,
               cta_salida: CuentaInteractiva = None,
-              esgratis: bool = False,
+              genera_deuda: bool = True,
               **kwargs) -> Movimiento:
 
         importe = float(importe)
@@ -375,7 +375,7 @@ class Movimiento(MiModel):
             cta_salida=cta_salida,
             **kwargs
         )
-        movimiento.clean_save(esgratis=esgratis)
+        movimiento.clean_save(genera_deuda=genera_deuda)
 
         return movimiento
 
@@ -430,7 +430,7 @@ class Movimiento(MiModel):
     def clean_save(
             self, exclude=None, validate_unique=True, validate_constraints=True, omitir=None,
             force_insert=False, force_update=False, using=None, update_fields=None,
-            esgratis: bool = False
+            genera_deuda: bool = True
     ):
         self.full_clean(exclude, validate_unique, validate_constraints, omitir)
         self.save(
@@ -438,11 +438,11 @@ class Movimiento(MiModel):
             force_update=force_update,
             using=using,
             update_fields=update_fields,
-            esgratis=esgratis
+            genera_deuda=genera_deuda
         )
 
     @transaction.atomic
-    def save(self, *args, esgratis: bool = False, **kwargs):
+    def save(self, *args, genera_deuda: bool = True, **kwargs):
         """
         TODO: Revisar y actualizar este comentario
         Si el movimiento es nuevo (no existía antes, está siendo creado)
@@ -461,8 +461,8 @@ class Movimiento(MiModel):
             self._calcular_cotizacion()
 
             # TODO extract Movimiento.__setup__()
-            if not hasattr(self, 'esgratis'):
-                self.esgratis = esgratis
+            if not hasattr(self, 'genera_deuda'):
+                self.genera_deuda = genera_deuda
 
             if self.es_prestamo_o_devolucion():
                 self._gestionar_transferencia()
@@ -559,13 +559,13 @@ class Movimiento(MiModel):
             - el movimiento no se creó como "gratis" (es decir, genera deuda)
         """
         try:
-            esgratis = self.esgratis
+            genera_deuda = self.genera_deuda
         except AttributeError:
-            esgratis = self.id_contramov is None
+            genera_deuda = self.id_contramov is not None
 
         return (self.cta_entrada and self.cta_salida and
                 self.receptor != self.emisor and
-                not esgratis)
+                genera_deuda)
 
     def es_bimonetario(self) -> bool:
         if (self.cta_entrada and self.cta_salida) and (self.cta_entrada.moneda != self.cta_salida.moneda):
@@ -810,7 +810,7 @@ class Movimiento(MiModel):
             cta_entrada=cuenta_acreedora,
             cta_salida=cuenta_deudora,
             es_automatico=True,
-            esgratis=True
+            genera_deuda=False,
         )
         self.id_contramov = contramov.id
 

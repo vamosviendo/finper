@@ -143,6 +143,7 @@ def test_movimiento_entre_titulares_llama_a_metodo_registrar_credito(
             'cta_entrada': cuenta.pk,
             'cta_salida': cuenta_ajena.pk,
             'moneda': cuenta.moneda.pk,
+            'genera_deuda': True,
         }
     )
     mov = Movimiento.ultime()

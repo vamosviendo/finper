@@ -34,5 +34,5 @@ def dicts_subcuentas_otro_titular(
 def dicts_division_gratuita(
         dicts_subcuentas_otro_titular: List[Dict[str, Any]],
 ) -> List[Dict[str, Any]]:
-    dicts_subcuentas_otro_titular[1]["esgratis"] = True
+    dicts_subcuentas_otro_titular[1]["genera_deuda"] = False
     return dicts_subcuentas_otro_titular

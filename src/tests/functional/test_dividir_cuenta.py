@@ -13,7 +13,7 @@ def test_dividir_cuenta(browser, cuenta, otro_titular):
         'form_1_nombre': 'segunda subcuenta',
         'form_1_sk': 'ssc',
         'form_1_titular': otro_titular.nombre,
-        'form_1_esgratis': True
+        'form_1_genera_deuda': False
     })
 
     # Somos dirigidos a la página de la cuenta, donde comprobamos que
@@ -41,7 +41,7 @@ def test_dividir_cuenta_con_saldo_y_fecha(
         'form_1_nombre': 'segunda subcuenta',
         'form_1_sk': 'ssc',
         'form_1_titular': otro_titular.nombre,
-        'form_1_esgratis': True
+        'form_1_genera_deuda': False
     })
 
     # Al ser dirigidos a la página de detalle de cuenta, vemos que esta incluye

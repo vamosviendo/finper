@@ -96,26 +96,26 @@ def test_muestra_campos_necesarios(campo):
     assert campo in formmov.fields.keys()
 
 
-def test_campo_esgratis_no_seleccionado_por_defecto():
+def test_campo_genera_deuda_seleccionado_por_defecto():
     formmov = FormMovimiento()
-    assert formmov.fields['esgratis'].initial is False
+    assert formmov.fields['genera_deuda'].initial is True
 
 
-def test_campo_esgratis_aparece_seleccionado_si_instancia_no_tiene_contramovimiento(donacion):
+def test_campo_genera_deuda_no_seleccionado_si_instancia_no_tiene_contramovimiento(donacion):
     formmov = FormMovimiento(instance=donacion)
-    assert formmov.fields['esgratis'].initial is True
+    assert formmov.fields['genera_deuda'].initial is False
 
 
-def test_campo_esgratis_aparece_deseleccionado_si_instancia_tiene_contramovimiento(credito):
+def test_campo_genera_deuda_aparece_seleccionado_si_instancia_tiene_contramovimiento(credito):
     formmov = FormMovimiento(instance=credito)
-    assert formmov.fields['esgratis'].initial is False
+    assert formmov.fields['genera_deuda'].initial is True
 
 
-def test_campo_esgratis_seleccionado_en_movimiento_entre_titulares_no_genera_movimiento_credito(
+def test_campo_genera_deuda_no_seleccionado_en_movimiento_entre_titulares_no_genera_movimiento_credito(
         mocker, formmov, cuenta_ajena):
     mock_crear_movimiento_credito = mocker.patch(
         'diario.forms.Movimiento._crear_movimiento_credito')
-    formmov.data.update({'cta_salida': cuenta_ajena, 'esgratis': True})
+    formmov.data.update({'cta_salida': cuenta_ajena, 'genera_deuda': False})
     formmov.full_clean()
     formmov.save()
     mock_crear_movimiento_credito.assert_not_called()

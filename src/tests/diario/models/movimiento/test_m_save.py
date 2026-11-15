@@ -2116,18 +2116,18 @@ class TestSaveCambiaCuentasYFecha:
         assert saldo_diario_posterior.importe == importe_sdp
 
 
-class TestSaveCambiaEsGratis:
+class TestSaveCambiaGeneraDeuda:
 
-    def test_mov_esgratis_true_elimina_contramovimiento(self, credito):
+    def test_mov_genera_deuda_false_elimina_contramovimiento(self, credito):
         id_contramov = credito.id_contramov
-        credito.esgratis = True
+        credito.genera_deuda = False
         credito.clean_save()
 
         with pytest.raises(Movimiento.DoesNotExist):
             Movimiento.tomar(id=id_contramov)
 
-    def test_mov_esgratis_false_genera_contramovimiento(self, donacion):
-        donacion.esgratis = False
+    def test_mov_genera_deuda_true_genera_contramovimiento(self, donacion):
+        donacion.genera_deuda = True
         donacion.clean_save()
 
         assert donacion.id_contramov is not None

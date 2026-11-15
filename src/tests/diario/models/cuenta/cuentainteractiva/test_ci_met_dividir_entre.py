@@ -299,7 +299,7 @@ def test_si_traspasa_saldo_a_cuenta_de_otro_titular_genera_contramovimiento_de_c
     assert contramov.importe == traspaso.importe
 
 
-def test_si_traspasa_saldo_a_cuenta_de_otro_titular_con_esgratis_True_no_genera_contramovimiento_de_credito(
+def test_si_traspasa_saldo_a_cuenta_de_otro_titular_con_genera_deuda_False_no_genera_contramovimiento_de_credito(
         cuenta, dicts_division_gratuita):
     _, scot = cuenta.dividir_entre(*dicts_division_gratuita)
     traspaso = scot.movs().first()

@@ -61,13 +61,13 @@ def test_movimiento_no_entre_titulares_no_gestiona_transferencia(mock_gestionar_
     mock_gestionar_transferencia.assert_not_called()
 
 
-def test_no_gestiona_transferencia_si_esgratis(mock_gestionar_transferencia, cuenta, cuenta_ajena):
+def test_no_gestiona_transferencia_si_no_genera_deuda(mock_gestionar_transferencia, cuenta, cuenta_ajena):
     mov = Movimiento(
         concepto='Prestamo', importe=10,
         cta_entrada=cuenta,
         cta_salida=cuenta_ajena,
     )
-    mov.esgratis = True
+    mov.genera_deuda = False
     mov.clean_save()
     mock_gestionar_transferencia.assert_not_called()
 
@@ -110,11 +110,11 @@ def test_cuentas_credito_se_tienen_una_a_la_otra_como_contracuenta(cuenta, cuent
     assert cuenta_deudora.contracuenta == cuenta_acreedora
 
 
-def test_integrativo_no_genera_nada_si_esgratis(cuenta, cuenta_ajena):
+def test_integrativo_no_genera_nada_si_no_genera_deuda(cuenta, cuenta_ajena):
     Movimiento.crear(
         'Prestamo', 10,
         cta_entrada=cuenta, cta_salida=cuenta_ajena,
-        esgratis=True
+        genera_deuda=False,
     )
     assert Cuenta.cantidad() == 2
     assert Movimiento.cantidad() == 1

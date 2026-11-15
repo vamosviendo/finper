@@ -191,7 +191,7 @@ def cuenta_de_dos_titulares(
             'sk': 'sctg',
             'saldo': 10,
             'titular': titular_gordo,
-            'esgratis': True
+            'genera_deuda': False
         },
         fecha=fecha_temprana,
     )

@@ -204,7 +204,7 @@ def donacion(cuenta: CuentaInteractiva, cuenta_ajena: CuentaInteractiva, fecha: 
         cta_entrada=cuenta,
         cta_salida=cuenta_ajena,
         fecha=fecha,
-        esgratis=True,
+        genera_deuda=False,
     )
 
 

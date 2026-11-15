@@ -652,7 +652,7 @@ class CuentaInteractiva(Cuenta):
                             f'a nueva subcuenta '
                             f'{subcuenta["nombre"].lower().capitalize()}',
                     importe=saldo,
-                    esgratis=subcuenta.pop('esgratis', False),
+                    genera_deuda=subcuenta.pop('genera_deuda', True),
                     convierte_cuenta=campo_cuenta,
                     moneda=self.moneda,
                     **dict_cuenta

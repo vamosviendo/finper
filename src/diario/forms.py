@@ -92,9 +92,10 @@ class FormDividirCuenta(forms.Form):
         required=False,
         empty_label=None,
     )
-    form_0_esgratis = forms.BooleanField(
+    form_0_genera_deuda = forms.BooleanField(
         required=False,
-        initial=False
+        initial=True,
+        label="Genera deuda"
     )
     form_1_nombre = forms.CharField()
     form_1_sk = forms.CharField()
@@ -104,9 +105,10 @@ class FormDividirCuenta(forms.Form):
         required=False,
         empty_label=None,
     )
-    form_1_esgratis = forms.BooleanField(
+    form_1_genera_deuda = forms.BooleanField(
         required=False,
-        initial=False
+        initial=True,
+        label="Genera deuda",
     )
 
     def __init__(self, *args, cuenta, **kwargs):
@@ -129,13 +131,13 @@ class FormDividirCuenta(forms.Form):
             'sk': cleaned_data['form_0_sk'],
             'saldo': cleaned_data['form_0_saldo'],
             'titular': cleaned_data['form_0_titular'],
-            'esgratis': cleaned_data['form_0_esgratis'],
+            'genera_deuda': cleaned_data['form_0_genera_deuda'],
         }, {
             'nombre': cleaned_data['form_1_nombre'],
             'sk': cleaned_data['form_1_sk'],
             'saldo': cleaned_data['form_1_saldo'],
             'titular': cleaned_data['form_1_titular'],
-            'esgratis': cleaned_data['form_1_esgratis'],
+            'genera_deuda': cleaned_data['form_1_genera_deuda'],
         }]
         self.fecha = cleaned_data['fecha']
         saldos = [dicc.get('saldo') for dicc in self.subcuentas]
@@ -157,7 +159,9 @@ class FormMovimiento(forms.ModelForm):
     importe = forms.FloatField(
         widget=forms.NumberInput(attrs={'step': 0.01})
     )
-    esgratis = forms.BooleanField(required=False, initial=False)
+    genera_deuda = forms.BooleanField(
+        required=False, initial=True, label="Genera deuda"
+    )
     fecha = forms.DateField(
         initial=Dia.ultima_fecha_con_movimientos,
         widget=forms.DateInput(format='%Y-%m-%d', attrs={'type': 'date'}),
@@ -175,7 +179,7 @@ class FormMovimiento(forms.ModelForm):
 
         try:
             if instance.id_contramov is None:
-                self.fields['esgratis'].initial = True
+                self.fields['genera_deuda'].initial = False
         except AttributeError:  # form not bound - instance = None
             pass
 
@@ -203,7 +207,7 @@ class FormMovimiento(forms.ModelForm):
 
         self.instance.importe = self.cleaned_data['importe']
         self.instance.fecha = self.cleaned_data['fecha']
-        self.instance.esgratis = self.cleaned_data['esgratis']
+        self.instance.genera_deuda = self.cleaned_data['genera_deuda']
         self.instance.cotizacion = self.cleaned_data['cotizacion'] or 0.0
         return super().save(*args, **kwargs)
 

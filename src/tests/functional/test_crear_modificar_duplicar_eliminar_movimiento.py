@@ -280,14 +280,14 @@ def test_crear_traspaso_entre_titulares_sin_deuda(browser, cuenta, cuenta_ajena,
 
     # Completamos el form de movimiento nuevo, seleccionando cuentas de
     # titulares distintos en los campos de cuentas. Cliqueamos en la casilla
-    # "esgratis"
+    # "genera_deuda"
     browser.crear_movimiento(
         fecha=fecha,
         concepto="Donación",
         importe="30",
         cta_entrada=cuenta.nombre,
         cta_salida=cuenta_ajena.nombre,
-        esgratis=True
+        genera_deuda=False
     )
 
     # Vemos que sólo se genera el movimiento creado, sin que se genere ningún
@@ -488,8 +488,9 @@ def test_modificar_movimiento(browser, entrada, salida_posterior, cuenta_2):
 
     # En todos los campos del formulario aparece el valor del campo correspondiente del movimiento:
     browser.controlar_modelform(instance=entrada)
-    esgratis = browser.encontrar_elemento("id_esgratis")
-    assert esgratis.get_attribute("value") == "on" if entrada.id_contramov is None else "off"
+    genera_deuda = browser.encontrar_elemento("id_genera_deuda")
+    assert genera_deuda.is_selected() == (entrada.id_contramov is not None)
+    # assert genera_deuda.get_attribute("value") == "off" if entrada.id_contramov is None else "on"
 
     # En el caso de modificar movimiento, no aparece el botón "Guardar y agregar"
     browser.no_encontrar_elemento("id_btn_gya")
@@ -572,7 +573,7 @@ def test_convertir_entrada_en_traspaso_entre_titulares(browser, entrada, cuenta_
     cantidad_movimientos = len(dia.encontrar_elementos('class_row_mov'))
 
     browser.ir_a_pag(entrada.get_edit_url())
-    browser.completar_form(cta_salida=cuenta_ajena.nombre, esgratis='False')
+    browser.completar_form(cta_salida=cuenta_ajena.nombre, genera_deuda='True')
 
     dia = browser.encontrar_dia(entrada.fecha)
     assert len(dia.encontrar_elementos('class_row_mov')) == cantidad_movimientos + 1

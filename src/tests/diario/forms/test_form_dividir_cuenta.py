@@ -20,11 +20,12 @@ def form(cuenta_con_saldo: CuentaInteractiva, otro_titular: Titular, fecha: date
             'form_0_sk': 'sc1',
             'form_0_saldo': 50,
             'form_0_titular': cuenta_con_saldo.titular,
+            'form_0_genera_deuda': True,
             'form_1_nombre': 'Subcuenta 2',
             'form_1_sk': 'sc2',
             'form_1_saldo': cuenta_con_saldo.saldo() - 50,
             'form_1_titular': otro_titular,
-            'form_1_esgratis': True,
+            'form_1_genera_deuda': False,
         },
         cuenta=cuenta_con_saldo.sk,
     )
@@ -38,13 +39,13 @@ def subcuentas(cuenta_con_saldo: CuentaInteractiva, otro_titular: Titular) -> Li
                 'sk': 'sc1',
                 'saldo': 50.0,
                 'titular': cuenta_con_saldo.titular,
-                'esgratis': False,
+                'genera_deuda': True,
             }, {
                 'nombre': 'Subcuenta 2',
                 'sk': 'sc2',
                 'saldo': cuenta_con_saldo.saldo() - 50.0,
                 'titular': otro_titular,
-                'esgratis': True,
+                'genera_deuda': False,
             },
         ]
 
@@ -103,7 +104,7 @@ def test_no_acepta_mas_de_un_campo_saldo_vacio(form):
 
 
 @pytest.mark.parametrize("instancia", ["0", "1"])
-@pytest.mark.parametrize("campo", ["nombre", "sk", "saldo", "titular", "esgratis"])
+@pytest.mark.parametrize("campo", ["nombre", "sk", "saldo", "titular", "genera_deuda"])
 def test_muestra_campos_necesarios(form, instancia, campo):
     campo_completo = f"form_{instancia}_{campo}"
     assert campo_completo in form.fields.keys()
@@ -135,24 +136,24 @@ def test_pasa_titulares_correctamente_al_salvar_form(
     assert mock_dividir_y_actualizar.call_args[0][1]['titular'] == otro_titular
 
 
-def test_campo_esgratis_no_seleccionado_por_defecto(form):
-    assert form.fields['form_0_esgratis'].initial is False
+def test_campo_genera_deuda_no_seleccionado_por_defecto(form):
+    assert form.fields['form_0_genera_deuda'].initial is True
 
 
-def test_campo_esgratis_seleccionado_en_subcuenta_con_otro_titular_no_genera_movimiento_credito(
+def test_campo_genera_deuda_no_seleccionado_en_subcuenta_con_otro_titular_no_genera_movimiento_credito(
         mock_crear_movimiento_credito, form, otro_titular):
 
     form.data.update({'form_1_titular': otro_titular})
-    form.data.update({'form_1_esgratis': True})
+    form.data.update({'form_1_genera_deuda': False})
     form.full_clean()
     form.save()
     mock_crear_movimiento_credito.assert_not_called()
 
 
-def test_campo_esgratis_no_seleccionado_en_subcuenta_con_otro_titular_genera_movimiento_credito(
+def test_campo_genera_deuda_seleccionado_en_subcuenta_con_otro_titular_genera_movimiento_credito(
         mock_crear_movimiento_credito, form, otro_titular):
     form.data.update({'form_1_titular': otro_titular})
-    form.data.update({'form_1_esgratis': False})
+    form.data.update({'form_1_genera_deuda': True})
     form.full_clean()
     mov = form.save().subcuentas.last().movs()[0]
     mock_crear_movimiento_credito.assert_called_once_with(mov)
