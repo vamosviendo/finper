@@ -5,6 +5,7 @@ from django.forms.widgets import DateInput
 from diario.forms import FormMovimiento
 from diario.models import CuentaInteractiva, Moneda, Dia, Movimiento
 from utils import errors
+from utils.helpers_tests import dividir_en_dos_subcuentas
 
 
 # Fixtures
@@ -144,3 +145,50 @@ def test_si_no_se_ingresa_cotizacion_calcula_cotizacion_desde_monedas(formmov_di
 
     instance = formmov_distintas_monedas.instance
     assert instance.cotizacion == dolar.cotizacion_en_al(euro, fecha=instance.fecha, compra=True)
+
+
+@pytest.mark.parametrize("campo", ["cta_entrada", "cta_salida"])
+def test_campos_de_cuenta_muestran_solo_cuentas_interactivas_activas(
+        campo, cuenta, cuenta_inactiva, cuenta_acumulativa):
+    formmov = FormMovimiento()
+    opciones = formmov.fields[campo].queryset
+    assert cuenta in opciones
+    assert cuenta_inactiva not in opciones
+    assert cuenta_acumulativa not in opciones
+
+
+def test_movimiento_nuevo_no_muestra_acumulativas_ni_deshabilita_campos(cuenta_acumulativa):
+    formmov = FormMovimiento()
+    for campo in ("cta_entrada", "cta_salida"):
+        assert cuenta_acumulativa not in formmov.fields[campo].queryset
+        assert not formmov.fields[campo].disabled
+
+
+@pytest.mark.parametrize("campo", ["cta_entrada", "cta_salida"])
+def test_cuenta_acumulativa_actual_se_muestra_y_se_deshabilita(
+        campo, entrada, salida):
+    mov = entrada if campo == "cta_entrada" else salida
+    cuenta = dividir_en_dos_subcuentas(getattr(mov, campo))
+    mov = Movimiento.tomar(pk=mov.pk)
+    formmov = FormMovimiento(instance=mov)
+    campo_form = formmov.fields[campo]
+    assert cuenta in campo_form.queryset
+    assert campo_form.disabled
+
+
+def test_cuenta_acumulativa_actual_no_se_muestra_en_el_otro_campo(entrada):
+    cuenta = dividir_en_dos_subcuentas(entrada.cta_entrada)
+    entrada = Movimiento.tomar(pk=entrada.pk)
+    formmov = FormMovimiento(instance=entrada)
+    otro_campo = formmov.fields["cta_salida"]
+    assert cuenta not in otro_campo.queryset
+    assert not otro_campo.disabled
+
+
+def test_cuenta_interactiva_actual_no_incluye_acumulativas_ni_deshabilita_campo(
+        entrada, cuenta_acumulativa):
+    formmov = FormMovimiento(instance=entrada)
+    campo = formmov.fields["cta_entrada"]
+    assert entrada.cta_entrada in campo.queryset
+    assert cuenta_acumulativa not in campo.queryset
+    assert not campo.disabled

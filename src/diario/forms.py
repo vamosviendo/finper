@@ -167,9 +167,18 @@ class FormMovimiento(forms.ModelForm):
         widget=forms.DateInput(format='%Y-%m-%d', attrs={'type': 'date'}),
     )
     moneda = forms.ModelChoiceField(queryset=Moneda.todes(), empty_label=None)
+    cta_entrada = forms.ModelChoiceField(
+        queryset=CuentaInteractiva.filtro(activa=True),
+        required=False,
+    )
+    cta_salida = forms.ModelChoiceField(
+        queryset=CuentaInteractiva.filtro(activa=True),
+        required=False,
+    )
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
+        self._configurar_campos_cuenta()
         instance = kwargs.get('instance')
         if instance:
             self.fields['importe'].initial = instance.importe
@@ -182,6 +191,22 @@ class FormMovimiento(forms.ModelForm):
                 self.fields['genera_deuda'].initial = False
         except AttributeError:  # form not bound - instance = None
             pass
+
+    def _configurar_campos_cuenta(self):
+        cuentas_activas = CuentaInteractiva.filtro(activa=True)
+        for nombre_campo in ("cta_entrada", "cta_salida"):
+            campo = self.fields[nombre_campo]
+            cuenta_actual = getattr(self.instance, nombre_campo, None)
+            if cuenta_actual and cuenta_actual.como_subclase().es_acumulativa:
+                campo.queryset = Cuenta.filtro(
+                    pk__in=[
+                        *[cuenta.pk for cuenta in cuentas_activas],
+                        cuenta_actual.pk,
+                    ]
+                )
+                campo.disabled = True
+            else:
+                campo.queryset = cuentas_activas
 
     class Meta:
         model = Movimiento

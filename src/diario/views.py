@@ -1,9 +1,8 @@
 from __future__ import annotations
 
 from datetime import date
-from typing import Any, cast, Iterable
+from typing import Any, Iterable
 
-from django import forms
 from django.core.exceptions import ValidationError
 from django.core.paginator import Paginator
 from django.db.models.functions import Lower
@@ -464,9 +463,6 @@ class MovNuevoView(CreateView):
     def get_form(self, *args, **kwargs):
         form = super().get_form(*args, **kwargs)
 
-        cast(forms.ModelChoiceField, form.fields['cta_entrada']).queryset = CuentaInteractiva.filtro(activa=True)
-        cast(forms.ModelChoiceField, form.fields['cta_salida']).queryset = CuentaInteractiva.filtro(activa=True)
-
         mov_sk = self.kwargs.get("sk")
         if mov_sk:
             origen = get_object_or_404(Movimiento, sk=mov_sk)
@@ -500,21 +496,6 @@ class MovModView(UpdateView):
 
     def get_success_url(self):
         return self.request.GET.get("next", reverse("home"))
-
-    def get_form(self, *args, **kwargs):
-        form = super().get_form(*args, **kwargs)
-
-        if self.object.cta_entrada and self.object.cta_entrada.como_subclase().es_acumulativa:
-            form.fields['cta_entrada'].disabled = True
-        else:
-            cast(forms.ModelChoiceField, form.fields['cta_entrada']).queryset = CuentaInteractiva.filtro(activa=True)
-
-        if self.object.cta_salida and self.object.cta_salida.como_subclase().es_acumulativa:
-            form.fields['cta_salida'].disabled = True
-        else:
-            cast(forms.ModelChoiceField, form.fields['cta_salida']).queryset = CuentaInteractiva.filtro(activa=True)
-
-        return form
 
 
 class MonCotNuevaView(CreateView):
