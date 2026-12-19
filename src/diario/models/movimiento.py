@@ -6,6 +6,7 @@ from datetime import date
 from django.core.exceptions import ValidationError
 from django.core.validators import MinValueValidator
 from django.db import models, transaction
+from django.db.models import QuerySet
 from django.urls import reverse
 
 from vvmodel.cleaners import Cleaner
@@ -351,6 +352,7 @@ class Movimiento(MiModel):
     def cotizacion(self, valor: float):
         self._cotizacion = valor
 
+    # noinspection PyMethodOverriding
     @classmethod
     def crear(cls,
               concepto: str,
@@ -384,10 +386,12 @@ class Movimiento(MiModel):
         if "fecha" in kwargs.keys():
             kwargs["dia"] = Dia.tomar(fecha=kwargs.pop("fecha"))
 
-        return super().filtro(*args, **kwargs)
+        return cast(models.QuerySet[Self],
+            super().filtro(*args, **kwargs)
+        )
 
     @classmethod
-    def tomar(cls, **kwargs) -> Movimiento:
+    def tomar(cls, **kwargs) -> Self:
         if "fecha" in kwargs.keys():
             kwargs["dia"] = Dia.tomar(fecha=kwargs.pop("fecha"))
 
@@ -397,7 +401,7 @@ class Movimiento(MiModel):
             if mov.cta_entrada else None
         mov.cta_salida = mov.cta_salida.actualizar_subclase() \
             if mov.cta_salida else None
-        return mov
+        return cast(Self, mov)
 
     @transaction.atomic
     def delete(self, force: bool = False, *args, **kwargs):
