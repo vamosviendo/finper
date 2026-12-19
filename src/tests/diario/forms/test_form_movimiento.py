@@ -176,6 +176,22 @@ def test_cuenta_acumulativa_actual_se_muestra_y_se_deshabilita(
     assert campo_form.disabled
 
 
+@pytest.mark.parametrize(
+    "campo, etiqueta",
+    [("cta_entrada", "Entra en"), ("cta_salida", "Sale de")],
+)
+def test_campos_de_cuenta_tienen_etiqueta_personalizada(campo, etiqueta):
+    formmov = FormMovimiento()
+    assert formmov.fields[campo].label == etiqueta
+
+
+@pytest.mark.parametrize("campo", ["cta_entrada", "cta_salida"])
+def test_campos_de_cuenta_tienen_opcion_nula_con_guiones(campo):
+    campo_form = FormMovimiento().fields[campo]
+    assert campo_form.empty_label == "--------------"
+    assert campo_form.choices[0] == ("", "--------------")
+
+
 def test_cuenta_acumulativa_actual_no_se_muestra_en_el_otro_campo(entrada):
     cuenta = dividir_en_dos_subcuentas(entrada.cta_entrada)
     entrada = Movimiento.tomar(pk=entrada.pk)

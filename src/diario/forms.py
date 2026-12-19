@@ -170,10 +170,14 @@ class FormMovimiento(forms.ModelForm):
     cta_entrada = forms.ModelChoiceField(
         queryset=CuentaInteractiva.filtro(activa=True),
         required=False,
+        label="Entra en",
+        empty_label="--------------",
     )
     cta_salida = forms.ModelChoiceField(
         queryset=CuentaInteractiva.filtro(activa=True),
         required=False,
+        label="Sale de",
+        empty_label="--------------",
     )
 
     def __init__(self, *args, **kwargs):
@@ -193,6 +197,9 @@ class FormMovimiento(forms.ModelForm):
             pass
 
     def _configurar_campos_cuenta(self):
+        """ Si se modifica un movimiento en el cual interviene una cuenta
+            acumulativa, esa cuenta se muestra en un campo deshabilitado.
+        """
         cuentas_activas = CuentaInteractiva.filtro(activa=True)
         for nombre_campo in ("cta_entrada", "cta_salida"):
             campo = self.fields[nombre_campo]
